@@ -1,0 +1,136 @@
+from __future__ import annotations
+
+import config
+
+import sqlite3
+
+from typing import Literal
+import random
+
+l_GenderOptions    = Literal["masculine", "female"]
+l_SexualityOptions = Literal["heterosexual", "homosexual", "bisexual", "asexual"]
+
+class Player:
+    def __init__(
+            self, 
+            Name:str, 
+            Gender:   l_GenderOptions, 
+            Sexuality:l_SexualityOptions,
+
+            uncompatiblePlayers:list[str]
+        ):
+
+        self.Name, self.Gender, self.Sexuality = Name, Gender, Sexuality
+        uncompatiblePlayers.append[Name]
+        self.unCompatiblePlayers = uncompatiblePlayers
+
+class Question:
+    def __init__(self, category:str, index:int, question:str, players:list[str], TowPlayer:bool):
+        self.question, self.category, self.index, self.players, self.TowPlayer, self.compatible = question, category, index, players, TowPlayer,
+
+l_ChoiceOptions = Literal["truth", "dare"]
+
+class GameSession:
+    def __init__(self, players:list[Player], categorys:list[str]):
+        # category examples: classic, hot 
+        self.players, self.categorys = players, categorys
+
+        self.db_conn   = sqlite3.connect(config.DB_PATH)
+        self.db_cursor = self.db_conn.cursor()
+
+        self.asked_questions:dict[str, dict[str, list[tuple[int, list[str]]]]]
+        for p in players:
+            self.asked_questions[p.Name] = {}
+            for c in categorys:
+                self.asked_questions[p.Name][c] = []
+
+
+    @staticmethod    
+    def checkCompability(playerA:Player, playerB:Player):
+        if playerA.Name in playerB.unCompatiblePlayers: return False
+        if playerB.Name in playerA.unCompatiblePlayers: return False
+
+        return True
+
+    def generateQuestion(self, choice: l_ChoiceOptions, player: Player):
+        while True:
+            category = random.choice(self.categorys)
+
+            self.db_cursor.execute(
+                f"SELECT COUNT(*) FROM {choice}_{category}"
+            )
+            questions = self.db_cursor.fetchone()[0]
+            if questions == 0:
+                continue
+            question_index = random.randrange(questions)
+
+            self.db_cursor.execute(
+                f"""
+                SELECT question, TowPlayer, compatible
+                FROM {choice}_{category}
+                LIMIT 1 OFFSET ?
+                """,
+                (question_index,)
+            )
+
+            entry = self.db_cursor.fetchone()
+            if entry is None:
+                continue
+            question_text, tow_player, compatible = entry
+
+            history = self.asked_questions.get(
+                player.Name, {}
+            ).get(category, [])
+
+            # Single player question
+            if not tow_player:
+                if not any(q[0] == question_index for q in history):
+                    return Question(
+                        category=category,
+                        index=question_index,
+                        question=question_text,
+                        players=[player.Name],
+                        TowPlayer=False
+                    )
+                continue
+
+            # Two player question
+            old_partners = next((q[1] for q in history if q[0] == question_index), [])
+            if compatible:
+                candidates = [
+                    p for p in self.players
+                    if p.Name != player.Name
+                    and self.checkCompability(player, p)
+                    and p.Name not in old_partners
+                ]
+            else:
+                # Without compatibility restriction,
+                # every other player is a possible partner.
+                candidates = [
+                    p for p in self.players
+                    if p.Name != player.Name
+                    and p.Name not in old_partners
+                ]
+            if not candidates:
+                continue
+            random_player = random.choice(candidates)
+
+            return Question(
+                category=category,
+                index=question_index,
+                question=question_text.format(p=random_player.Name),
+                players=[player.Name, random_player.Name],
+                TowPlayer=True
+            )
+
+
+
+        
+
+
+
+
+        
+
+
+
