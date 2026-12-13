@@ -24,11 +24,11 @@ class Player:
         uncompatiblePlayers.append[Name]
         self.unCompatiblePlayers = uncompatiblePlayers
 
-class Question:
-    def __init__(self, category:str, index:int, question:str, players:list[str], TowPlayer:bool):
-        self.question, self.category, self.index, self.players, self.TowPlayer, self.compatible = question, category, index, players, TowPlayer,
-
 l_ChoiceOptions = Literal["truth", "dare"]
+class Question:
+    def __init__(self, choice: l_ChoiceOptions, category:str, index:int, question:str, players:list[str], TowPlayer:bool):
+        self.choice = choice
+        self.question, self.category, self.index, self.players, self.TowPlayer, self.compatible = question, category, index, players, TowPlayer
 
 class GameSession:
     def __init__(self, players:list[Player], categorys:list[str]):
@@ -86,6 +86,7 @@ class GameSession:
             if not tow_player:
                 if not any(q[0] == question_index for q in history):
                     return Question(
+                        choice=choice,
                         category=category,
                         index=question_index,
                         question=question_text,
@@ -116,12 +117,24 @@ class GameSession:
             random_player = random.choice(candidates)
 
             return Question(
+                choice=choice,
                 category=category,
                 index=question_index,
                 question=question_text.format(p=random_player.Name),
                 players=[player.Name, random_player.Name],
                 TowPlayer=True
             )
+
+    def saveQuestion(self, question:Question):
+        entries = self.asked_questions[question.players[0]][question.category]
+
+        value = list(next((v for k, v in entries if k == question.index), []))
+        value.extend(players[1:])
+         
+        self.asked_questions[question.players[0]][question.category] = [
+            (k, v) for k, v in entries
+            if k != question.index
+        ] + [(question.index, value)]
 
 
 
