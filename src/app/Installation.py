@@ -20,7 +20,7 @@ def install_QuestionsDB(language="en"):
     index:dict[str, list[tuple[bool, bool]]] = lang_response.json()
 
 
-    conn = sqlite3.connect(db_path)
+    conn = sqlite3.connect(config.DB_PATH)
     cursor = conn.cursor()
 
     for category, infos in index:    
