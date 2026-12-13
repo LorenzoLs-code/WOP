@@ -32,10 +32,10 @@ def install_QuestionsDB(language="en"):
             )
         """)
 
-        for q_index, (TowPlayer, like) in enumerate(infos, start=0):
+        for q_index, (TowPlayer, compatible) in enumerate(infos, start=0):
             cursor.execute(
                 F"INSERT INTO {category} (question, TowPlayer, compatible) VALUES (?, ?, ?)",
-                (lang[category][q_index], TowPlayer, like)
+                (lang[category][q_index], TowPlayer, compatible)
             )
 
         conn.commit()
