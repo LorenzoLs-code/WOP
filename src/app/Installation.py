@@ -1,18 +1,42 @@
 import sqlite3
 import requests
 
-def install_QuestionsDB():
-    base_url = "https://..."
+def install_QuestionsDB(language="en"):
+    db_path = ""
+    base_url = "https://github.com/LorenzoLs-code/WOP"
 
     # get qestion Language
-    lang_response = requests.get(f"{base_url}/...", timeout=10)
+    lang_response = requests.get(f"{base_url}/refs/heads/main/src/resources/lang/{language}.json", timeout=10)
     lang_response.raise_for_status()
-    lang = lang_response.json()
+
+    lang:dict[str, list[str]] = lang_response.json()
 
     # get question Index
-    index_response = requests.get(f"{base_url}/...", timeout=10)
+    index_response = requests.get(f"{base_url}/refs/heads/main/src/resources/index.json", timeout=10)
     index_response.raise_for_status()
-    index = lang_response.json()
 
-    for category, infos in index:
-        for q_index, (TowPlayer, liking) in enumerate(infos):
+    index:dict[str, list[tuple[bool, bool]]] = lang_response.json()
+
+
+    conn = sqlite3.connect(db_path)
+    cursor = conn.cursor()
+
+    for category, infos in index:    
+        # category examples: truth_hot, dare_classic
+
+        cursor.execute(f"""
+            CREATE TABEL IF NOT EXISTS {category} (
+                question TEXT,
+                TowPlayer BOOL,
+                compatible BOOL
+            )
+        """)
+
+        for q_index, (TowPlayer, like) in enumerate(infos, start=0):
+            cursor.execute(
+                F"INSERT INTO {category} (question, TowPlayer, compatible) VALUES (?, ?, ?)",
+                (lang[category][q_index], TowPlayer, like)
+            )
+
+        conn.commit()
+        conn.close()
