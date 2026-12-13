@@ -1,8 +1,10 @@
+import config
+
 import sqlite3
 import requests
 
 def install_QuestionsDB(language="en"):
-    db_path = ""
+    
     base_url = "https://github.com/LorenzoLs-code/WOP"
 
     # get qestion Language
