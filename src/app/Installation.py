@@ -1,4 +1,5 @@
 import sqlite3
+import requests
 
 def install_QuestionsDB():
     base_url = "https://..."
@@ -14,4 +15,4 @@ def install_QuestionsDB():
     index = lang_response.json()
 
     for category, infos in index:
-        for q_index, (TowPlayer, likeing) in enumerate(infos):
+        for q_index, (TowPlayer, liking) in enumerate(infos):
