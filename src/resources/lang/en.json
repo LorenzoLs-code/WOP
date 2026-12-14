@@ -2,5 +2,9 @@
   "truth_classic": [
     "Have you ever lied to your best friend?",
     "What's the most embarrassing thing you've ever done?"
+  ],
+  "dare_classic": [
+    "Act like a chicken for 30 seconds.",
+    "Talk in an accent for the next 3 rounds."
   ]
 }
