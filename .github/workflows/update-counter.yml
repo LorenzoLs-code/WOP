@@ -18,7 +18,7 @@ jobs:
       - name: Sätze zählen und README aktualisieren
         run: |
           # Count
-          COUNT=$(python3 -c "import json; data = json.load(open('pfad/zu/deiner.json', encoding='utf-8')); print(sum(len(v) for v in data.values()))")
+          COUNT=$(python3 -c "import json; data = json.load(open('src/resources/index.json', encoding='utf-8')); print(sum(len(v) for v in data.values()))")
           
           # Edit README
           sed -i "s/<!-- S_COUNT_START -->.*<!-- S_COUNT_END -->/<!-- S_COUNT_START -->$COUNT<!-- S_COUNT_END -->/" README.md
