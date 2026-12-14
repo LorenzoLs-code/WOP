@@ -1,0 +1,31 @@
+name: Update Sentence Counter
+
+on:
+  push:
+    paths:
+      - 'src/resources/index.json' # Runs only when the JSON changes
+
+permissions:
+  contents: write # So it can edit the README
+
+jobs:
+  update-readme:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Repository auschecken
+        uses: actions/checkout@v4
+
+      - name: Sätze zählen und README aktualisieren
+        run: |
+          # Count
+          COUNT=$(python3 -c "import json; data = json.load(open('pfad/zu/deiner.json', encoding='utf-8')); print(sum(len(v) for v in data.values()))")
+          
+          # Edit README
+          sed -i "s/<!-- S_COUNT_START -->.*<!-- S_COUNT_END -->/<!-- S_COUNT_START -->$COUNT<!-- S_COUNT_END -->/" README.md
+
+      - name: Änderung committen
+        run: |
+          git config --local user.email "github-actions[bot]@https://github.com"
+          git config --local user.name "github-actions[bot]"
+          git add README.md
+          git diff --quiet && git diff --staged --quiet || (git commit -m "chore: update sentence count" && git push)
