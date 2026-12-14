@@ -138,8 +138,27 @@ class GameSession:
 
 
 
-        
 
+class Information:
+    @staticmethod
+    def getGenders()
+        return l_GenderOptions
+
+    @staticmethod
+    def getSexualitys()
+        return l_SexualityOptions
+    
+    @staticmethod
+    def getCategorys() -> list[str]:
+        conn   = sqlite3.connect(config.DB_PATH)
+        cursor = conn.cursor()
+        
+        cursor.execute("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' AND name != '_metadata'")
+        existing_tables = [r[0] for r in cursor.fetchall()]
+
+        conn.close()
+        categorys = {r.removeprefix("truth_").removeprefix("dare_") for r in existing_tables}
+        return sorted(categorys)
 
 
 
