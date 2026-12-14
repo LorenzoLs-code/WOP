@@ -5,7 +5,7 @@ import requests
 
 def install_QuestionsDB(language="en"):
     
-    base_url = "https://github.com/LorenzoLs-code/WOP"
+    base_url = "https://githubusercontent.com/LorenzoLs-code/WOP"
 
     # get qestion Language
     lang_response = requests.get(f"{base_url}/refs/heads/main/src/resources/lang/{language}.json", timeout=10)
@@ -23,11 +23,11 @@ def install_QuestionsDB(language="en"):
     conn = sqlite3.connect(config.DB_PATH)
     cursor = conn.cursor()
 
-    for category, infos in index:    
+    for category, infos in index.items():    
         # category examples: truth_hot, dare_classic
 
         cursor.execute(f"""
-            CREATE TABEL IF NOT EXISTS {category} (
+            CREATE TABLE IF NOT EXISTS {category} (
                 question TEXT,
                 TowPlayer BOOL,
                 compatible BOOL
