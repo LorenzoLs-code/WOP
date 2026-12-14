@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import config
+import Installation
 
 import sqlite3
 
@@ -141,11 +142,11 @@ class GameSession:
 
 class Information:
     @staticmethod
-    def getGenders()
+    def getGenders():
         return l_GenderOptions
 
     @staticmethod
-    def getSexualitys()
+    def getSexualitys():
         return l_SexualityOptions
     
     @staticmethod
@@ -160,6 +161,14 @@ class Information:
         categorys = {r.removeprefix("truth_").removeprefix("dare_") for r in existing_tables}
         return sorted(categorys)
 
+class QuestionLanguage:
+    @staticmethod
+    def getOpteions() -> str:
+        return []
+
+    @staticmethod
+    def updateLanguage(language: str | None = None):
+        Installation.update_QuestionsDB(language)
 
 
         
