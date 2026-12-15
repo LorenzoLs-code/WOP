@@ -130,7 +130,7 @@ class GameSession:
         entries = self.asked_questions[question.players[0]][question.category]
 
         value = list(next((v for k, v in entries if k == question.index), []))
-        value.extend(players[1:])
+        value.extend(question.players[1:])
          
         self.asked_questions[question.players[0]][question.category] = [
             (k, v) for k, v in entries
