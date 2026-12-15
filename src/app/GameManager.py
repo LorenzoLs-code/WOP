@@ -47,7 +47,6 @@ class GameSession:
             for c in categorys:
                 self.asked_questions[p.Name][c] = []
 
-
     @staticmethod    
     def checkCompability(playerA:Player, playerB:Player):
         if playerA.Name in playerB.unCompatiblePlayers: return False
@@ -142,7 +141,6 @@ class GameSession:
 
 
 
-
 class Information:
     @staticmethod
     def getGenders():
@@ -163,6 +161,65 @@ class Information:
         conn.close()
         categorys = {r.removeprefix("truth_").removeprefix("dare_") for r in existing_tables}
         return sorted(categorys)
+
+
+class CustomQuestions:
+    @staticmethod
+    def getCustoms() -> dict[str, list[tuple[int, str, bool, bool]]]:
+        with sqlite3.connect(config.DB_PATH) as conn:
+            cursor = conn.cursor()
+
+            cursor.execute("""
+            CREATE TABLE IF NOT EXISTS custom_questions (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                category TEXT,
+                question TEXT,
+                TowPlayer BOOL,
+                compatible BOOL   
+                )
+            """)
+            cursor.execute("SELECT id, category, question, TowPlayer, compatible FROM custom_questions ORDER BY id ASC")
+            entrys = cursor.fetchall()
+
+        custom_questions:dict[str, list[tuple[int, str, bool, bool]]] = {}
+        for id, category, question, TowPlayer, compatible in entrys:
+            custom_questions.setdefault(category, []).append((id, question, bool(TowPlayer), bool(compatible)))
+        
+        return custom_questions
+
+    @staticmethod
+    def createCustom(category:str, question:str, TowPlayer:bool, compatible:bool):
+        with sqlite3.connect(config.DB_PATH) as conn:
+            cursor = conn.cursor()
+
+            cursor.execute("""
+                CREATE TABLE IF NOT EXISTS custom_questions (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    category TEXT,
+                    question TEXT,
+                    TowPlayer BOOL,
+                    compatible BOOL
+                )
+            """)
+
+            cursor.execute(
+                """
+                INSERT INTO custom_questions (category, question, TowPlayer, compatible)
+                VALUES (?, ?, ?, ?)
+                """,
+                (category, question, TowPlayer, compatible)
+            )
+
+            return cursor.lastrowid
+
+    @staticmethod
+    def deleteCustom(ID:int):
+        with sqlite3.connect(config.DB_PATH) as conn:
+            cursor = conn.cursor()
+
+            cursor.execute("DELETE FROM custom_questions WHERE id = ?", ID)
+
+            return cursor.rowcount > 0
 
 class QuestionLanguage:
     @staticmethod

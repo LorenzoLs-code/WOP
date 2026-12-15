@@ -35,7 +35,7 @@ def update_QuestionsDB(language: str | None = None):
         conn.close()
         raise ConnectionError(f"Error downloadung data: {e}")
 
-    cursor.execute("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' AND name != '_metadata'")
+    cursor.execute("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' AND name != '_metadata' AND name != 'custom_questions'")
     existing_tables = [r[0] for r in cursor.fetchall()]
 
     for table in existing_tables:
