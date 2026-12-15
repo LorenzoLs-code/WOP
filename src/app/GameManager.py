@@ -32,9 +32,11 @@ class Question:
         self.question, self.category, self.index, self.players, self.TowPlayer, self.compatible = question, category, index, players, TowPlayer
 
 class GameSession:
-    def __init__(self, players:list[Player], categorys:list[str]):
+    def __init__(self, players:list[Player], categorys:list[str], category_weights:list[int]):
         # category examples: classic, hot 
-        self.players, self.categorys = players, categorys
+        self.players = players, categorys
+
+        self.categorys, self.category_weights = categorys, category_weights
 
         self.db_conn   = sqlite3.connect(config.DB_PATH)
         self.db_cursor = self.db_conn.cursor()
@@ -54,7 +56,7 @@ class GameSession:
         return True
 
     def generateCategory(self):
-        return random.choice(self.categorys)
+        return random.choices(self.categorys, weights=self.category_weights, k=1)[0]
     
     def generateQuestion(self, category:setattr, choice: l_ChoiceOptions, player: Player):
         while True:
