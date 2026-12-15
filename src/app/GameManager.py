@@ -53,10 +53,11 @@ class GameSession:
 
         return True
 
-    def generateQuestion(self, choice: l_ChoiceOptions, player: Player):
+    def generateCategory(self):
+        return random.choice(self.categorys)
+    
+    def generateQuestion(self, category:setattr, choice: l_ChoiceOptions, player: Player):
         while True:
-            category = random.choice(self.categorys)
-
             self.db_cursor.execute(
                 f"SELECT COUNT(*) FROM {choice}_{category}"
             )
@@ -164,7 +165,7 @@ class Information:
 class QuestionLanguage:
     @staticmethod
     def getOpteions() -> str:
-        return []
+        return ["en"]
 
     @staticmethod
     def updateLanguage(language: str | None = None):
