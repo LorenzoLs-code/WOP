@@ -166,7 +166,7 @@ class Information:
 
 class QuestionLanguage:
     @staticmethod
-    def getOpteions() -> str:
+    def getOptions() -> str:
         return ["en"]
 
     @staticmethod
