@@ -1,7 +1,7 @@
 """
 ==!!!== DISCLAMER THIS FILE WAS AI GENERATED because I'm (LorenzoL) good at logic but not at looks ==!!!==
 
-It was a ChatGPT free-plan
+It was a ChatGPT/Claude free-plan
 """
 
 """
