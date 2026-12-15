@@ -1114,6 +1114,3 @@ class TruthOrDareApp(App):
     def confirm(self, title, text, yes_label, on_yes):
         self._dialog(title, text, [("CANCEL", NEUTRAL, None), (yes_label, C_START, on_yes)])
 
-
-if __name__ == "__main__":
-    TruthOrDareApp().run()
