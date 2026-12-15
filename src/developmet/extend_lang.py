@@ -1,4 +1,7 @@
+import json
+
 import argparse
+parser = argparse.ArgumentParser()
 
 parser.add_argument("target", type=str, help="the language you want to update/translate")
 parser.add_argument("--email", type=str, default="None", help="your E-Mail addres (Optional for a bigger limit)")
@@ -10,7 +13,7 @@ with open("src/resources/lang/en.json", "r", encoding="utf-8") as f:
 with open(f"src/resources/lang/{args.target}.json", "r", encoding="utf-8") as f:
     target_lang: dict[str, dict[int, str]] = json.load(f) or {}
 
-for C, Qs in src_lang.items()
+for C, Qs in src_lang.items():
     target_lang_C = target_lang[C]
 
     missing_tranzlations: dict[int, str] = {}
