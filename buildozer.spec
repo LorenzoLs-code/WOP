@@ -9,6 +9,8 @@ title = Truth or Dare
 package.name = wop
 package.domain = org.wop
 
+icon.filename = %(source.dir)s/logo.png
+
 source.dir = src/app
 source.include_exts = py,kv,png,jpg,jpeg,json,db,sqlite,sqlite3,atlas,ttf
 
