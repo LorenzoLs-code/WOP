@@ -190,7 +190,7 @@ class CustomQuestions:
         return custom_questions
 
     @staticmethod
-    def createCustom(category:str, question:str, TowPlayer:bool, compatible:bool):
+    def createCustom(election:l_ChoiceOptions, category:str, question:str, TowPlayer:bool, compatible:bool):
         with sqlite3.connect(config.DB_PATH) as conn:
             cursor = conn.cursor()
 
@@ -209,17 +209,32 @@ class CustomQuestions:
                 INSERT INTO custom_questions (category, question, TowPlayer, compatible)
                 VALUES (?, ?, ?, ?)
                 """,
-                (category, question, TowPlayer, compatible)
+                (f"{election}_{category}", question, TowPlayer, compatible)
+            )
+            new_id = cursor.lastrowid
+
+            cursor.execute(
+                f'INSERT INTO {election}_{category} (question, TowPlayer, compatible, cqid) VALUES (?, ?, ?, ?)',
+                (question, TowPlayer, compatible, new_id)
             )
 
-            return cursor.lastrowid
+            return new_id
 
     @staticmethod
     def deleteCustom(ID:int):
         with sqlite3.connect(config.DB_PATH) as conn:
             cursor = conn.cursor()
 
-            cursor.execute("DELETE FROM custom_questions WHERE id = ?", ID)
+            cursor.execute("SELECT category FROM custom_questions WHERE id = ?", (ID,))
+            row = cursor.fetchone()
+
+            if row is None:
+                return False
+
+            category = row[0]
+
+            cursor.execute("DELETE FROM custom_questions WHERE id = ?", (ID,))
+            cursor.execute(f"DELETE FROM {category} WHERE cqid = ?", (ID,))
 
             return cursor.rowcount > 0
 

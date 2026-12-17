@@ -52,7 +52,8 @@ def update_QuestionsDB(language: str | None = None):
             CREATE TABLE "{category}" (
                 question TEXT,
                 TowPlayer BOOL,
-                compatible BOOL
+                compatible BOOL,
+                cqid INTEGER
             )
         """)
 
@@ -62,7 +63,7 @@ def update_QuestionsDB(language: str | None = None):
                 rows_to_insert.append((lang_data[category][q_index], tow_player, compatible))
 
         cursor.executemany(
-            f'INSERT INTO "{category}" (question, TowPlayer, compatible) VALUES (?, ?, ?)',
+            f'INSERT INTO {category} (question, TowPlayer, compatible) VALUES (?, ?, ?)',
             rows_to_insert
         )
         
