@@ -18,14 +18,17 @@ jobs:
       - name: Count sentences and update README
         run: |
           # Count
-          COUNT=$(python3 -c "import json; data = json.load(open('src/resources/index.json', encoding='utf-8')); print(sum(len(v) for v in data.values()))")
+          S_COUNT=$(python3 -c "import json; data = json.load(open('src/resources/index.json', encoding='utf-8')); print(sum(len(v) for v in data.values()))")
+          C_COUNT=$(python3 -c "import json; data = json.load(open('src/resources/index.json', encoding='utf-8')); print(len({k.removeprefix('truth_').removeprefix('dare_') for k in data}))")
+
           
           # Edit README
-          sed -i "s/<!-- S_COUNT_START -->.*<!-- S_COUNT_END -->/<!-- S_COUNT_START -->$COUNT<!-- S_COUNT_END -->/" README.md
+          sed -i "s/<!-- S_COUNT_START -->.*<!-- S_COUNT_END -->/<!-- S_COUNT_START -->$S_COUNT<!-- S_COUNT_END -->/" README.md
+          sed -i "s/<!-- C_COUNT_START -->.*<!-- C_COUNT_END -->/<!-- C_COUNT_START -->$C_COUNT<!-- C_COUNT_END -->/" README.md
 
       - name: Commit change
         run: |
           git config --local user.email "github-actions[bot]@https://github.com"
           git config --local user.name "github-actions[bot]"
           git add README.md
-          git diff --quiet && git diff --staged --quiet || (git commit -m "chore: update sentence count" && git push)
+          git diff --quiet && git diff --staged --quiet || (git commit -m "chore: update sentence & category count" && git push)
