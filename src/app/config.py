@@ -6,8 +6,11 @@ _DB_PATH = "data.db"
 if platform == "android":
     from kivy.app import App
 
-    os.makedirs(App.get_running_app(), exist_ok=True)
+    APP_DIR = App.get_running_app()._get_user_data_dir()
 
-    DB_PATH = os.path.join(App.get_running_app()._get_user_data_dir(), _DB_PATH)
+    os.makedirs(APP_DIR, exist_ok=True)
+    DB_PATH = os.path.join(APP_DIR._get_user_data_dir(), _DB_PATH)
 else:
+    APP_DIR = "."
+    
     DB_PATH = _DB_PATH
