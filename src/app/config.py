@@ -2,7 +2,11 @@ import os
 from kivy.utils import platform
 
 
+APP_VERSION = "0.1"
+
+
 _DB_PATH = "data.db"
+
 if platform == "android":
     from kivy.app import App
 
@@ -12,5 +16,5 @@ if platform == "android":
     DB_PATH = os.path.join(APP_DIR._get_user_data_dir(), _DB_PATH)
 else:
     APP_DIR = "."
-    
+
     DB_PATH = _DB_PATH
