@@ -145,6 +145,8 @@ class GameSession:
             if k != question.index
         ] + [(question.index, value)]
 
+    def end(self):
+        self.db_conn.close()
 
 
 class Information:
@@ -267,6 +269,7 @@ class QuestionLanguage:
     @staticmethod
     def updateLanguage(language: str | None = None):
         Installation.update_QuestionsDB(language)
+        CustomQuestions._insertAllCustoms()
 
 
 def on_start():
