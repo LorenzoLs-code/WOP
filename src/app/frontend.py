@@ -78,8 +78,8 @@ def darken(color, f=0.75):
     return [color[0] * f, color[1] * f, color[2] * f, color[3]]
 
 
-BG = hx("#25282D")
-PANEL = hx("#34383F")
+BG = hx("#1C1E22")
+PANEL = hx("#16171A")
 C_HOME = hx("#E5A33B")
 C_GAME = hx("#397FBA")
 C_CUSTOM = hx("#279D91")
