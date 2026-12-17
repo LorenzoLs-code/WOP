@@ -2,6 +2,10 @@
 WOP is a '**Truth or Dare**' app for partys, friend groups or something like that.
 > this app is coded in python for android
 
+<div align="center">
+  <img src="src/resources/screenshots/v0.1-Screenshot_Home.png" alt="Beschreibung" width="25%">
+</div>
+
 ## Why
 - **Classic😄** and more "**Interesting**"😈 categories
 - **intelligent** randomizer
