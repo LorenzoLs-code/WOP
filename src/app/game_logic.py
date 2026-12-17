@@ -234,12 +234,17 @@ class QuestionLanguage:
 
 
 def on_start():
-    store = JsonStore(os.path.join(config.APP_DIR, "info.json"))
+    conn = sqlite3.connect(config.DB_PATH)
+    cursor = conn.cursor()
 
-    if not store.exists("info"):
-        store.put("info", version=config.APP_VERSION)
-    else:
-        last_version = store.get("info")["version"]
+    saved_version = cursor.execute("PRAGMA app_version").fetchone()[0]
 
-        if last_version != config.APP_VERSION:
-            Installation.update_QuestionsDB()
+    if saved_version == 0:
+        cursor.execute(f"PRAGMA app_version = {config.APP_VERSION}")
+        Installation.update_QuestionsDB("en")
+
+    elif saved_version < config.APP_VERSION:
+        cursor.execute(f"PRAGMA app_version = {config.APP_VERSION}")
+        Installation.update_QuestionsDB("en")
+
+
