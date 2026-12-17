@@ -276,16 +276,16 @@ def on_start():
     with sqlite3.connect(config.DB_PATH) as conn:
         cursor = conn.cursor()
 
-        saved_version = cursor.execute("PRAGMA app_version").fetchone()[0]
+        saved_version = cursor.execute("PRAGMA user_version").fetchone()[0]
 
         if saved_version == 0:
             Installation.update_QuestionsDB("en")
             
-            cursor.execute(f"PRAGMA app_version = {config.APP_VERSION}")
+            cursor.execute(f"PRAGMA user_version = {config.APP_VERSION}")
 
         elif saved_version < config.APP_VERSION:
             Installation.update_QuestionsDB()
             CustomQuestions._insertAllCustoms()
 
-            cursor.execute(f"PRAGMA app_version = {config.APP_VERSION}")
+            cursor.execute(f"PRAGMA user_version = {config.APP_VERSION}")
 
