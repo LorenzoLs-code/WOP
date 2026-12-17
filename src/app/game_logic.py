@@ -2,8 +2,10 @@ from __future__ import annotations
 
 import config
 import Installation
-
 import sqlite3
+
+import os
+from kivy.storage.jsonstore import JsonStore
 
 from typing import Literal
 import random
@@ -231,7 +233,13 @@ class QuestionLanguage:
         Installation.update_QuestionsDB(language)
 
 
-        
+def on_start():
+    store = JsonStore(os.path.join(config.APP_DIR, "info.json"))
 
+    if not store.exists("info"):
+        store.put("info", version=config.APP_VERSION)
+    else:
+        last_version = store.get("info")["version"]
 
-
+        if last_version != config.APP_VERSION:
+            Installation.update_QuestionsDB()
