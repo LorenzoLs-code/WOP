@@ -244,6 +244,21 @@ class CustomQuestions:
 
             return deleted
 
+    @staticmethod
+    def _insertAllCustoms():
+        """This func is ONLY for a on_start case"""
+        customs = CustomQuestions.getCustoms()
+
+        with sqlite3.connect(config.DB_PATH) as conn:
+            cursor = conn.cursor()
+            
+            for category, c_questions in customs.items():
+                for id, question, TowPlayer, compatible in c_questions:
+                    cursor.execute(
+                        f'INSERT INTO {category} (question, TowPlayer, compatible, cqid) VALUES (?, ?, ?, ?)',
+                        (question, TowPlayer, compatible, id)
+                    )
+
 class QuestionLanguage:
     @staticmethod
     def getOptions() -> list[str]:
@@ -262,9 +277,12 @@ def on_start():
 
         if saved_version == 0:
             Installation.update_QuestionsDB("en")
+            
             cursor.execute(f"PRAGMA app_version = {config.APP_VERSION}")
 
         elif saved_version < config.APP_VERSION:
             Installation.update_QuestionsDB()
+            CustomQuestions._insertAllCustoms()
+
             cursor.execute(f"PRAGMA app_version = {config.APP_VERSION}")
 
