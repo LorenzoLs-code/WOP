@@ -1,3 +1,5 @@
 .venv/
-.buildozer/
 src/app/__pycache__/
+
+.buildozer/
+bin/
