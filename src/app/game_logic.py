@@ -4,13 +4,10 @@ import config
 import Installation
 import sqlite3
 
-import os
-from kivy.storage.jsonstore import JsonStore
-
 from typing import Literal
 import random
 
-l_GenderOptions    = Literal["masculine", "female"]
+l_GenderOptions    = Literal["masculine", "feminine"]
 l_SexualityOptions = Literal["heterosexual", "homosexual", "bisexual", "asexual"]
 
 class Player:
@@ -24,26 +21,31 @@ class Player:
         ):
 
         self.Name, self.Gender, self.Sexuality = Name, Gender, Sexuality
-        uncompatiblePlayers.append[Name]
+        uncompatiblePlayers.append(Name)
         self.unCompatiblePlayers = uncompatiblePlayers
 
 l_ChoiceOptions = Literal["truth", "dare"]
 class Question:
-    def __init__(self, choice: l_ChoiceOptions, category:str, index:int, question:str, players:list[str], TowPlayer:bool):
+    def __init__(self, choice: l_ChoiceOptions, category:str, index:int, question:str, players:list[str], TowPlayer:bool, compatible:bool):
         self.choice = choice
-        self.question, self.category, self.index, self.players, self.TowPlayer, self.compatible = question, category, index, players, TowPlayer
+        self.question = question
+        self.category = category
+        self.index = index
+        self.players = players
+        self.TowPlayer = TowPlayer
+        self.compatible = compatible
 
 class GameSession:
     def __init__(self, players:list[Player], categorys:list[str], category_weights:list[int]):
         # category examples: classic, hot 
-        self.players = players, categorys
+        self.players = players
 
         self.categorys, self.category_weights = categorys, category_weights
 
         self.db_conn   = sqlite3.connect(config.DB_PATH)
         self.db_cursor = self.db_conn.cursor()
 
-        self.asked_questions:dict[str, dict[str, list[tuple[int, list[str]]]]]
+        self.asked_questions: dict[str, dict[str, list[tuple[int, list[str]]]]] = {}
         for p in players:
             self.asked_questions[p.Name] = {}
             for c in categorys:
@@ -59,7 +61,7 @@ class GameSession:
     def generateCategory(self):
         return random.choices(self.categorys, weights=self.category_weights, k=1)[0]
     
-    def generateQuestion(self, category:setattr, choice: l_ChoiceOptions, player: Player):
+    def generateQuestion(self, category: str, choice: l_ChoiceOptions, player: Player):
         while True:
             self.db_cursor.execute(
                 f"SELECT COUNT(*) FROM {choice}_{category}"
@@ -96,7 +98,8 @@ class GameSession:
                         index=question_index,
                         question=question_text,
                         players=[player.Name],
-                        TowPlayer=False
+                        TowPlayer=False,
+                        compatible=compatible
                     )
                 continue
 
@@ -127,7 +130,8 @@ class GameSession:
                 index=question_index,
                 question=question_text.format(p=random_player.Name),
                 players=[player.Name, random_player.Name],
-                TowPlayer=True
+                TowPlayer=True,
+                compatible=compatible
             )
 
     def saveQuestion(self, question:Question):
@@ -145,19 +149,19 @@ class GameSession:
 
 class Information:
     @staticmethod
-    def getGenders():
-        return l_GenderOptions
+    def getGenders() -> list[str]:
+        return ["masculine", "feminine"]
 
     @staticmethod
-    def getSexualitys():
-        return l_SexualityOptions
+    def getSexualitys() -> list[str]:
+        return ["heterosexual", "homosexual", "bisexual", "asexual"]
     
     @staticmethod
     def getCategorys() -> list[str]:
         conn   = sqlite3.connect(config.DB_PATH)
         cursor = conn.cursor()
         
-        cursor.execute("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' AND name != '_metadata'")
+        cursor.execute("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' AND name != '_metadata' AND name != 'custom_questions'")
         existing_tables = [r[0] for r in cursor.fetchall()]
 
         conn.close()
@@ -234,13 +238,15 @@ class CustomQuestions:
             category = row[0]
 
             cursor.execute("DELETE FROM custom_questions WHERE id = ?", (ID,))
+            deleted = cursor.rowcount > 0
+
             cursor.execute(f"DELETE FROM {category} WHERE cqid = ?", (ID,))
 
-            return cursor.rowcount > 0
+            return deleted
 
 class QuestionLanguage:
     @staticmethod
-    def getOptions() -> str:
+    def getOptions() -> list[str]:
         return ["en"]
 
     @staticmethod
@@ -249,17 +255,16 @@ class QuestionLanguage:
 
 
 def on_start():
-    conn = sqlite3.connect(config.DB_PATH)
-    cursor = conn.cursor()
+    with sqlite3.connect(config.DB_PATH) as conn:
+        cursor = conn.cursor()
 
-    saved_version = cursor.execute("PRAGMA app_version").fetchone()[0]
+        saved_version = cursor.execute("PRAGMA app_version").fetchone()[0]
 
-    if saved_version == 0:
-        cursor.execute(f"PRAGMA app_version = {config.APP_VERSION}")
-        Installation.update_QuestionsDB("en")
+        if saved_version == 0:
+            Installation.update_QuestionsDB("en")
+            cursor.execute(f"PRAGMA app_version = {config.APP_VERSION}")
 
-    elif saved_version < config.APP_VERSION:
-        cursor.execute(f"PRAGMA app_version = {config.APP_VERSION}")
-        Installation.update_QuestionsDB("en")
-
+        elif saved_version < config.APP_VERSION:
+            Installation.update_QuestionsDB()
+            cursor.execute(f"PRAGMA app_version = {config.APP_VERSION}")
 
