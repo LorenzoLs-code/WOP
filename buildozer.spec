@@ -12,7 +12,8 @@ package.domain = org.wop
 source.dir = src/app
 source.include_exts = py,kv,png,jpg,jpeg,json,db,sqlite,sqlite3,atlas,ttf
 
-version = 0.1
+version.regex = __version__ = ['"](.*)['"]
+version.filename = %(source.dir)s/config.py
 
 requirements = python3,kivy,requests
 

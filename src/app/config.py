@@ -2,7 +2,9 @@ import os
 from kivy.utils import platform
 
 
-APP_VERSION = "0.1"
+__version__ = "0.1"
+
+APP_VERSION = __version__
 
 
 _DB_PATH = "data.db"
