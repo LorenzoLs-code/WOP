@@ -1,10 +1,4 @@
 """
-==!!!== DISCLAMER THIS FILE WAS AI GENERATED because I'm (LorenzoL) good at logic but not at looks ==!!!==
-
-It was a ChatGPT/Claude free-plan
-"""
-
-"""
 Truth or Dare - Kivy frontend (dark mode, 4 tabs).
 
 Start (Linux):   python frontend.py
@@ -58,9 +52,16 @@ from kivy.uix.widget import Widget  # noqa: E402
 from kivy.utils import get_color_from_hex  # noqa: E402
 
 # --------------------------------------------------------------------------
-# Your game logic.  >>> Change "logic" to the real file name of your module <<<
+# Your game logic (module game_logic.py)
 # --------------------------------------------------------------------------
-from game_logic import CustomQuestions, GameSession, Information, Player, QuestionLanguage  # noqa: E402
+from game_logic import (  # noqa: E402
+    CustomQuestions,
+    GameSession,
+    Information,
+    Player,
+    QuestionLanguage,
+)
+from game_logic import on_start as init_game_data  # noqa: E402
 
 # --------------------------------------------------------------------------
 # Theme
@@ -849,7 +850,7 @@ class GameScreen(Screen):
         self.st.session = None
         try:
             if session is not None:
-                session.db_conn.close()
+                session.end()
         except Exception:
             pass
 
@@ -891,6 +892,9 @@ class CustomScreen(Screen):
         stack.add_widget(page_title("Custom", C_CUSTOM))
 
         card = Card()
+        card.add_widget(section_label("TYPE"))
+        self.type_chips = ChipGroup(["truth", "dare"], C_CUSTOM, cols=2, label=lambda o: o.upper())
+        card.add_widget(self.type_chips)
         card.add_widget(section_label("CATEGORY"))
         self.cat_chips = ChipGroup(cats, C_CUSTOM, cols=2)
         card.add_widget(self.cat_chips)
@@ -925,6 +929,7 @@ class CustomScreen(Screen):
 
     def add_question(self):
         category = self.cat_chips.selected
+        election = self.type_chips.selected
         text = " ".join(self.q_box.text.split())
         two = self.two_pill.on
         compatible = self.comp_pill.on and two
@@ -938,7 +943,7 @@ class CustomScreen(Screen):
                 "A two-player question must contain {p} where the second player's name belongs, "
                 "for example: \"Kiss {p} on the cheek.\"")
         try:
-            CustomQuestions.createCustom(category, text, two, compatible)
+            CustomQuestions.createCustom(election, category, text, two, compatible)
         except Exception as e:
             return self.app.error("Could not save the question", err(e))
         self.q_box.text = ""
@@ -957,13 +962,22 @@ class CustomScreen(Screen):
         box.add_widget(section_label(f"YOUR QUESTIONS ({total})"))
         if not total:
             box.add_widget(WrapLabel(text="Nothing here yet.", color=MUTED))
-        for category in sorted(customs):
+        # DB keys look like "truth_hot" / "dare_hot": group by category, tag with the type.
+        grouped = {}
+        for key, entries in customs.items():
+            election, _, category = key.partition("_")
+            if election not in ("truth", "dare") or not category:
+                election, category = "", key
+            for qid, text, two, comp in entries:
+                grouped.setdefault(category, []).append((qid, election, text, two, comp))
+
+        for category in sorted(grouped):
             box.add_widget(WrapLabel(text=pretty(category), font_size=sp(20), bold=True, color=C_CUSTOM))
-            for qid, text, two, comp in customs[category]:
+            for qid, election, text, two, comp in sorted(grouped[category]):
                 card = Card()
                 card.add_widget(WrapLabel(text=text, font_size=sp(16)))
                 row = BoxLayout(size_hint_y=None, height=dp(44), spacing=dp(8))
-                tags = ["2 players" if two else "1 player"]
+                tags = ([election.upper()] if election else []) + ["2 players" if two else "1 player"]
                 if comp:
                     tags.append("compatibility")
                 row.add_widget(FillLabel(text=" \u00b7 ".join(tags), color=MUTED, font_size=sp(13)))
@@ -1004,8 +1018,10 @@ class SettingsScreen(Screen):
             color=MUTED, font_size=sp(14)))
         self.chips = ChipGroup(options, C_SETTINGS, selected=self.st.language, cols=2,
                                label=lambda o: o.upper())
-        self.chips.on_select = self.change
         card.add_widget(self.chips)
+        self.update_btn = RoundButton(text="UPDATE QUESTIONS", bg=C_SETTINGS, height=dp(54),
+                                      on_release=lambda *_: self.run_update())
+        card.add_widget(self.update_btn)
         self.status = WrapLabel(text="", color=MUTED, font_size=sp(14))
         card.add_widget(self.status)
         stack.add_widget(card)
@@ -1014,10 +1030,19 @@ class SettingsScreen(Screen):
         scroll_holder.add_widget(scroll)
         self.add_widget(scroll_holder)
 
-    def change(self, lang):
+    def run_update(self):
+        lang = self.chips.selected
+        if not lang:
+            return self.app.error("No language", "No language options available.")
+        if self.st.session is not None:
+            return self.app.error(
+                "Game running",
+                "Updating the questions while a game is running is not possible. "
+                "Finish the game first (Game tab -> NEW GAME).")
         previous = self.st.language
-        self.status.text = f"Updating questions ({lang.upper()}) ..."
+        self.status.text = f"Updating questions ({lang.upper()}) ... please wait."
         self.chips.set_disabled(True)
+        self.update_btn.disabled = True
 
         def work():
             try:
@@ -1029,6 +1054,7 @@ class SettingsScreen(Screen):
 
         def done(error):
             self.chips.set_disabled(False)
+            self.update_btn.disabled = False
             if error is not None:
                 self.chips.select(previous, notify=False)
                 self.status.text = "Language was not changed."
@@ -1059,6 +1085,13 @@ class TruthOrDareApp(App):
         Window.softinput_mode = "below_target"
         self.state = State()
 
+        # Creates / migrates the question DB (version check) before any screen reads it.
+        self.startup_error = None
+        try:
+            init_game_data()
+        except Exception as e:
+            self.startup_error = err(e)
+
         root = BoxLayout(orientation="vertical")
         self.nav = NavBar(TABS, self.go_tab)
         self.sm = ScreenManager(transition=NoTransition())
@@ -1071,6 +1104,9 @@ class TruthOrDareApp(App):
 
         self.go_tab("home")
         Window.bind(on_keyboard=self._on_keyboard)
+        if self.startup_error:
+            Clock.schedule_once(
+                lambda _dt: self.error("Database setup failed", self.startup_error), 0.2)
         return root
 
     def go_tab(self, key):
@@ -1113,4 +1149,3 @@ class TruthOrDareApp(App):
 
     def confirm(self, title, text, yes_label, on_yes):
         self._dialog(title, text, [("CANCEL", NEUTRAL, None), (yes_label, C_START, on_yes)])
-
