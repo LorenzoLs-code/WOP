@@ -4,7 +4,7 @@ import sqlite3
 import requests
 
 def update_QuestionsDB(language: str | None = None):
-    base_url = "https://githubusercontent.com/LorenzoLs-code/WOP"
+    base_url = "https://raw.githubusercontent.com/LorenzoLs-code/WOP/main"
     
     conn = sqlite3.connect(config.DB_PATH)
     cursor = conn.cursor()
@@ -74,4 +74,3 @@ def update_QuestionsDB(language: str | None = None):
 
     conn.commit()
     conn.close()
-    print(f"Database updated !!! (language: {target_lang}).")
