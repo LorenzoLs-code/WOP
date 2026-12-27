@@ -9,4 +9,4 @@ WOP is a '**Truth or Dare**' app for partys, friend groups or something like tha
 ## Why
 - **Classic😄** and more "**Interesting**"😈 categories
 - **intelligent** randomizer
-- there are currently **<!-- S_COUNT_START -->200<!-- S_COUNT_END --> Questions/Tasks** divided into **<!-- C_COUNT_START -->5<!-- C_COUNT_END --> categories** to discover
+- there are currently **<!-- S_COUNT_START -->200<!-- S_COUNT_END --> Questions/Tasks** divided into **<!-- C_COUNT_START -->4<!-- C_COUNT_END --> categories** to discover
