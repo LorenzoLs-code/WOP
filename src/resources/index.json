@@ -1,5 +1,5 @@
 {
-  "truth_crushes_chemistry": [
+  "truth_crushes_and_flirting": [
     [
       true,
       true
@@ -101,7 +101,7 @@
       true
     ]
   ],
-  "truth_flirting_tension": [
+  "truth_chemistry_and_tension": [
     [
       true,
       false
@@ -305,7 +305,7 @@
       false
     ]
   ],
-  "truth_bold_risky_unfiltered": [
+  "truth_bold_challenges": [
     [
       false,
       true
@@ -410,7 +410,7 @@
 
 
 
-  "dare_connection_appreciation": [
+  "dare_crushes_and_flirting": [
     [
       true,
       false
@@ -512,7 +512,7 @@
       false
     ]
   ],
-  "dare_funny_embarrassing": [
+  "dare_chemistry_and_tension": [
     [
       true,
       false
@@ -614,7 +614,7 @@
       false
     ]
   ],
-  "dare_bold_creative": [
+  "dare_bold_challenges": [
     [
       false,
       false
@@ -716,7 +716,7 @@
       false
     ]
   ],
-  "dare_trust_teamwork": [
+  "dare_jealousy_and_secrets": [
     [
       true,
       false

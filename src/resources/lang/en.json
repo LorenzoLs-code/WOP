@@ -1,5 +1,5 @@
 {
-  "truth_crushes_chemistry": [
+  "truth_crushes_and_flirting": [
     "Would you date {p}?",
     "Who in this group would you most likely develop a crush on?",
     "Have you ever imagined kissing {p}?",
@@ -26,7 +26,7 @@
     "If {p} asked you out right now, would you say yes?",
     "Who in this group would you secretly want to kiss?"
   ],
-  "truth_flirting_tension": [
+  "truth_chemistry_and_tension": [
     "Have you ever flirted with {p} without them noticing?",
     "Who in this group would you most likely have a friends-with-benefits situation with?",
     "Have you ever sent a message to {p} just to get their attention?",
@@ -80,7 +80,7 @@
     "Have you ever had a crush on someone who was already taken?",
     "If you had to reveal one romantic secret right now, what would it be?"
   ],
-  "truth_bold_risky_unfiltered": [
+  "truth_bold_challenges": [
     "Who in this group would you most want to kiss right now?",
     "Would you ever have a one-night stand with {p}?",
     "Have you ever imagined being alone with {p} in a romantic situation?",
@@ -108,9 +108,9 @@
     "Is there someone in this group you would actually like to get closer to?"
   ],
 
-  
 
-  "dare_connection_appreciation": [
+
+  "dare_crushes_and_flirting": [
     "Give {p} a genuine compliment.",
     "Hold hands with {p} for 30 seconds, if both agree.",
     "Tell {p} five things you appreciate about them.",
@@ -137,7 +137,7 @@
     "Plan a spontaneous mini-adventure with {p}.",
     "Write {p} a short appreciation letter."
   ],
-  "dare_funny_embarrassing": [
+  "dare_chemistry_and_tension": [
     "Imitate {p} for 30 seconds.",
     "Dance without music for 30 seconds.",
     "Speak in a robot voice for the next two rounds.",
@@ -164,7 +164,7 @@
     "Make an over-the-top declaration of friendship like in a soap opera.",
     "Invent a ridiculous band name for you and {p}."
   ],
-  "dare_bold_creative": [
+  "dare_bold_challenges": [
     "Create a funny WhatsApp status with the group and keep it for at least 12 hours.",
     "Take a funny group selfie.",
     "Show {p} your favorite photo of the two of you.",
@@ -191,7 +191,7 @@
     "Invent a surprise you would love to organize for {p}.",
     "Give {p} a 30-second appreciation speech."
   ],
-  "dare_trust_teamwork": [
+  "dare_jealousy_and_secrets": [
     "Let {p} choose a harmless hairstyle for you.",
     "Describe {p} as if they were a world-famous celebrity.",
     "Invent a secret code with {p}.",
