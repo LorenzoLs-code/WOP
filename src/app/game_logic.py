@@ -52,10 +52,17 @@ class GameSession:
                 self.asked_questions[p.Name][c] = []
 
     @staticmethod    
-    def checkCompability(playerA:Player, playerB:Player):
+    def checkCompability(playerA:Player, playerB:Player, checkOposite=True):
         if playerA.Name in playerB.unCompatiblePlayers: return False
-        if playerB.Name in playerA.unCompatiblePlayers: return False
+        
+        if playerA.Sexuality == "heterosexual":
+            if playerB.Gender == playerA.Gender: return False
+        elif playerA.Sexuality == "homosexual":
+            if playerB.Gender != playerA.Gender: return False
+        if playerA.Sexuality == "asexual": return False
 
+        if checkOposite:
+            return checkCompability(playerB, playerA, False)
         return True
 
     def generateCategory(self):
