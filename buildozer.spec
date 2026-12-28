@@ -17,17 +17,19 @@ source.include_exts = py,kv,png,jpg,jpeg,json,db,sqlite,sqlite3,atlas,ttf
 version.regex = __version__ = ['"](.*)['"]
 version.filename = %(source.dir)s/config.py
 
-requirements = python3,kivy,requests
+requirements = python3,kivy,requests,urllib3,chardet,idna,openssl
 
 orientation = portrait
 fullscreen = 0
 
 android.permissions = INTERNET
 
-android.api = 35
+android.api = 34
 android.minapi = 24
 
-android.skip_update = True
+android.skip_update = False
+
+android.release_artifact = apk
 
 #
 # Python for android (p4a) specific
